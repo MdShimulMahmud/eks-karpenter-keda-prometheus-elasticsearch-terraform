@@ -13,6 +13,28 @@ data "aws_eks_cluster_auth" "cluster" {
 # and the k8s providers are properly configured
 
 /*
+# Storage Class for gp3 EBS volumes
+resource "kubernetes_storage_class" "gp3" {
+  metadata {
+    name = "gp3"
+    annotations = {
+      "storageclass.kubernetes.io/is-default-class" = "true"
+    }
+  }
+  storage_provisioner    = "ebs.csi.aws.com"
+  reclaim_policy        = "Delete"
+  volume_binding_mode   = "WaitForFirstConsumer"
+  allow_volume_expansion = true
+  
+  parameters = {
+    type = "gp3"
+    fsType = "ext4"
+    encrypted = "true"
+  }
+
+  depends_on = [module.eks]
+}
+
 # Prometheus Stack Installation (includes Prometheus, Grafana, AlertManager)
 resource "helm_release" "prometheus_stack" {
   name       = "prometheus-stack"
@@ -31,7 +53,7 @@ resource "helm_release" "prometheus_stack" {
           storageSpec = {
             volumeClaimTemplate = {
               spec = {
-                storageClassName = "gp2"
+                storageClassName = "gp3"
                 accessModes      = ["ReadWriteOnce"]
                 resources = {
                   requests = {
@@ -59,7 +81,7 @@ resource "helm_release" "prometheus_stack" {
         adminPassword = "admin123"
         persistence = {
           enabled          = true
-          storageClassName = "gp2"
+          storageClassName = "gp3"
           size             = "10Gi"
         }
         resources = {
@@ -107,7 +129,7 @@ resource "helm_release" "prometheus_stack" {
           storage = {
             volumeClaimTemplate = {
               spec = {
-                storageClassName = "gp2"
+                storageClassName = "gp3"
                 accessModes      = ["ReadWriteOnce"]
                 resources = {
                   requests = {
@@ -157,7 +179,7 @@ resource "helm_release" "elasticsearch" {
 
       volumeClaimTemplate = {
         accessModes = ["ReadWriteOnce"]
-        storageClassName = "gp2"
+        storageClassName = "gp3"
         resources = {
           requests = {
             storage = "100Gi"

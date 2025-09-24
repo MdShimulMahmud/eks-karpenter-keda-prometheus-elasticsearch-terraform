@@ -53,3 +53,13 @@ output "cluster_oidc_issuer_arn" {
   description = "The ARN of the OIDC Identity Provider if enabled"
   value       = aws_iam_openid_connect_provider.eks.arn
 }
+
+output "ebs_csi_driver_role_arn" {
+  description = "The ARN of the EBS CSI driver IAM role"
+  value       = aws_iam_role.ebs_csi_driver.arn
+}
+
+output "ebs_csi_addon_status" {
+  description = "The status of the EBS CSI driver addon"
+  value       = aws_eks_addon.ebs_csi.status
+}
